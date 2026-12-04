@@ -64,6 +64,9 @@
             <img id="product-image0" class="thumbnail" style="margin-top:0;">
             <img id="product-image1" class="thumbnail">
             <img id="product-image2" class="thumbnail">
+            <img id="product-image3" class="thumbnail">
+            <img id="product-image4" class="thumbnail">
+            <img id="product-image5" class="thumbnail">
           </div>
           <div class="col-md-6 main-image">
             <img id="product-image" style="width:100%;">
@@ -240,6 +243,25 @@
     });
 
     const products = {
+      christmas: {
+        title: "POSTALES NAVIDEÑAS",
+        subtitle: "Pack de 5 postales + 5 sobres.",
+        description: "¡Felicita la Navidad a tus familiares y amigos con estas preciosas postales!",
+        includes: "Incluye:",
+        caract1: "Ilustraciones originales",
+        caract2: "Tamaño A6. Papel estucado 300gr",
+        caract3: "Sobres incluidos",
+        image: "images/christmas/img2.png",
+        image0: "images/christmas/img2.png",
+        image1: "images/christmas/christmas1.png",
+        image2: "images/christmas/christmas2.png",
+        image3: "images/christmas/christmas3.png",
+        image4: "images/christmas/christmas4.png",
+        image5: "images/christmas/christmas5.png",
+        price: "10",
+        //subpargraph:" ",
+      },
+      /*
       visitaPapa: {
         title: "VISTA DEL PAPA LEÓN",
         subtitle: "Recordatorio de la Vista del Papa León a España.",
@@ -252,9 +274,12 @@
         image0: "images/visitaPapa.png",
         image1: "images/visitaPapaII.png",
         image2: "images/visitaPapaIII.png",
+        image3: " ",
+        image4: " ",
+        image5: " ",
         price: "3.90",
         subpargraph:"¿Quieres más de 10 unidades? ¡Escribe la cantidad en los comentarios!",
-      },
+      },*/
       /*
       calendario: {
         title: "CALENDARIO 2026",
@@ -270,44 +295,51 @@
         price: "10",
       },*/
       agenda: {
-        title: "AGENDA 2026/27",
-        subtitle: "Agenda ESCOLAR 2026/27 tamaño A5.",
+        title: "AGENDA 2027",
+        subtitle: "Agenda ANUAL 2027 tamaño A5.",
         description: "Organiza, planifica, cumple tus metas... todo de la mano de la mano de Jesús, con estas agendas cristianas ilustradas por @nerediarte",
         includes: "Cada mes incluye:",
         caract1: "Un evangelio acompañado de una ilustración, una reflexión y un reto.",
         caract2: "Calendario con festivos marcados.",
         caract3: "Planificación semanal con objetivos diarios.",
         image: "images/agenda.png",
-        image0: "images/agendaI.png",
-        image1: "images/agendaII.png",
-        image2: "images/agendaIII.png",
+        image0: "images/agenda1.png",
+        image1: "images/agenda2.png",
+        image2: "images/agenda3.png",
+        image3: "images/agenda4.png",
+        image4: "images/agenda5.png",
+        image5: "images/agenda6.png",
         price: "20",
-        subpargraph:"¿Prefieres la agenda anual (enero-diciembre 2027)? ¡Escribe 'ANUAL' en los comentarios!",
+        //subpargraph:"¿Prefieres la agenda anual (enero-diciembre 2027)? ¡Escribe 'ANUAL' en los comentarios!",
       },
     };
     const preciosEnvio = {
-      hasta20:{
+      /*hasta20:{
         ordinario: "0.96",
         certificado: "5.74",
       },
       hasta50:{
         ordinario: "1.15",
         certificado: "5.93",
-      },
+      },*/
       hasta100:{
         ordinario: "1.75",
+        inpost: "5,28",
         certificado: "6.53",
       },
       hasta500:{
         ordinario: "3.70",
+        inpost: "5,28",
         certificado: "8.48",
       },
       hasta1000:{
         ordinario: "6.90",
+        inpost: "5,28",
         certificado: "11.68",
       },
       mas1000:{
         ordinario: "por determinar",
+        inpost: "por determinar",
         certificado: "por determinar",
       }
     };
@@ -329,6 +361,9 @@
       document.getElementById('product-image0').src = product.image0;
       document.getElementById('product-image1').src = product.image1;
       document.getElementById('product-image2').src = product.image2;
+      document.getElementById('product-image3').src = product.image3;
+      document.getElementById('product-image4').src = product.image4;
+      document.getElementById('product-image5').src = product.image5;
       document.getElementById('product-price').textContent = product.price;
       document.getElementById('product-subparagraph').textContent = product.subpargraph;
       updateSubtotal(1);
@@ -352,6 +387,21 @@
       this.classList.add('clicked');
       setTimeout(() => this.classList.remove('clicked'), 300);
     });
+    document.getElementById('product-image3').addEventListener('click', function() {
+      document.getElementById('product-image').src = this.src;
+      this.classList.add('clicked');
+      setTimeout(() => this.classList.remove('clicked'), 300);
+    });
+    document.getElementById('product-image4').addEventListener('click', function() {
+      document.getElementById('product-image').src = this.src;
+      this.classList.add('clicked');
+      setTimeout(() => this.classList.remove('clicked'), 300);
+    });
+    document.getElementById('product-image5').addEventListener('click', function() {
+      document.getElementById('product-image').src = this.src;
+      this.classList.add('clicked');
+      setTimeout(() => this.classList.remove('clicked'), 300);
+    });
     
     function updateSubtotal(qty){
       console.log("Qty:", qty);
@@ -363,6 +413,16 @@
     }
 
     function checkWeight(productId, qty){
+      if (productId === "christmas") {
+        if (qty < 2) {
+          return "hasta100";
+        } else if (qty < 9) {
+          return 'hasta500';
+        } else {
+          return 'hasta1000';
+        }
+      }
+      /*
       if (productId === "visitaPapa") {
         if (qty < 3) {
           return "hasta20";
@@ -375,7 +435,7 @@
         } else {
           return 'hasta1000';
         }
-      }
+      }*/
       if (productId === "calendario") {
         if (qty < 3) {
           return "hasta500";
@@ -409,8 +469,11 @@
       const selectedType = document.querySelector('input[name="envioTipo"]:checked');
 
 
-      document.getElementById('envio-ordinario').textContent  = ` Ordinario (+${preciosEnvio[group].ordinario}€)`;
+      /*document.getElementById('envio-ordinario').textContent  = ` Ordinario (+${preciosEnvio[group].ordinario}€)`;
       document.getElementById('envio-certificado').textContent  = ` Certificado con nº de seguimiento (+${preciosEnvio[group].certificado}€)`;
+      document.getElementById('envio-internacional').textContent  = ` Fuera de la Península Ibérica`;*/
+      document.getElementById('envio-ordinario').textContent  = ` Recogida en tienda/locker (+${preciosEnvio[group].certificado}€)`;
+      document.getElementById('envio-certificado').textContent  = ` A domicilio (+${preciosEnvio[group].certificado}€)`;
       document.getElementById('envio-internacional').textContent  = ` Fuera de la Península Ibérica`;
 
       /*

@@ -42,6 +42,8 @@
       padding: 0 5px !important;
       
     }
+
+    
   }
   @media only screen and (min-width: 481px) and (max-width: 1024px){
     .products{
@@ -88,6 +90,7 @@
   <div class="products" style="margin-top: 100px;">
     <div class="row">
       <div class="col-md-2">
+        <h1 id="navidad" class="navidad" onclick="selectCategory('navidad')" style=" cursor: pointer;">Especial Navidad</h1>
         <h1 id="todas" class="category" onclick="selectCategory('todas')" style="cursor: pointer;">Todo</h1>
         <h1 id="papeleria" class="category" onclick="selectCategory('papeleria')" style="cursor: pointer;">Papelería</h1>
         <h1 id="bautizos" class="category" onclick="selectCategory('bautizos')" style="cursor: pointer;">Bautizos</h1>
@@ -95,21 +98,44 @@
         <!--h2 id="confirmaciones">Confirmaciones</h2-->
       </div>
       <div class="col-md-10">
+        <div id="navidad-products" class="products-content row" style="display:none;">
+          <div class="col-md-4">
+            <div class="preview" onclick="goToProducto('christmas')" style="cursor: pointer;">
+              <img style="margin-top:10px;"src="images/christmas/img1.png">
+              <h3 style="color:#8a2822;">PACK DE 5</h3>
+              <h5>€10 EUR</h5>
+            </div>
+          </div>
+          <!--div class="col-md-4">
+            <div class="preview" onclick="goToProducto('calendario')" style="cursor: pointer;">
+              <img src="images/calendario.png">
+              <h3>CALENDARIO 2027</h3>
+              <h5>€12 EUR</h5>
+            </div>
+          </div-->
+        </div>
         <div id="all-products" class="products-content row" style="display:none;">
           <div class="col-md-4">
-            <div class="preview" onclick="goToProducto('agenda')" style="cursor: pointer;">
-              <img src="images/agenda.png">
-              <h3>AGENDA 2026/27</h3>
-              <h5>€20 EUR</h5>
+            <div class="preview" onclick="goToProducto('christmas')" style="cursor: pointer;">
+              <img style="margin-top:10px;"src="images/christmas/img1.png">
+              <h3 style="color:#8a2822;">PACK DE 5</h3>
+              <h5>€10 EUR</h5>
             </div>
           </div>
           <div class="col-md-4">
+            <div class="preview" onclick="goToProducto('agenda')" style="cursor: pointer;">
+              <img src="images/agenda.png">
+              <h3>AGENDA 2027</h3>
+              <h5>€20 EUR</h5>
+            </div>
+          </div>
+          <!--div class="col-md-4">
             <div class="preview" onclick="goToProducto('visitaPapa')" style="cursor: pointer;">
               <img src="images/visitaPapa.png">
               <h3>VISITA DEL PAPA - España'26</h3>
               <h5>€3,90 EUR</h5>
             </div>
-          </div>
+          </div-->
           <!--div class="col-md-4">
             <div class="preview" onclick="goToProducto('calendario')" style="cursor: pointer;">
               <img src="images/calendario.png">
@@ -156,18 +182,18 @@
         <div id="papeleria-products" class="products-content row" style="display:none;">
           <div class="col-md-4">
             <div class="preview" onclick="goToProducto('agenda')" style="cursor: pointer;">
-              <img src="images/agendaI.png">
-              <h3>AGENDA 2026</h3>
+              <img src="images/agenda.png">
+              <h3>AGENDA 2027</h3>
               <h5>€20 EUR</h5>
             </div>
           </div>
-          <div class="col-md-4">
+          <!--div class="col-md-4">
             <div class="preview" onclick="goToProducto('visitaPapa')" style="cursor: pointer;">
               <img src="images/visitaPapa.png">
               <h3>VISITA DEL PAPA - España'26</h3>
               <h5>€3,40 EUR</h5>
             </div>
-          </div>
+          </div-->
           <!--div class="col-md-4">
             <div class="preview" onclick="goToProducto('calendario')" style="cursor: pointer;">
               <img src="images/calendarioII.png">
@@ -314,7 +340,7 @@
     // 2. Crear un objeto URLSearchParams
     const urlParams = new URLSearchParams(queryString);
 
-    selectCategory(urlParams.get('category') || 'todas');
+    selectCategory(urlParams.get('category') || 'navidad');
 
     function selectCategory(cat) {
       // Remove selected from all categories
@@ -351,9 +377,11 @@
         } else if (normalSrc.includes('calendario.png')){
           hoverSrc = 'images/calendarioII.png';
         } else  if (normalSrc.includes('agenda.png')){
-          hoverSrc = 'images/agendaII.png';
-        } else  if (normalSrc.includes('visitaPapa.png')){
-          hoverSrc = 'images/visitaPapaII.png';
+          hoverSrc = 'images/agenda2.png';
+        /*} else  if (normalSrc.includes('visitaPapa.png')){
+          hoverSrc = 'images/visitaPapaII.png';*/
+          } else  if (normalSrc.includes('img1.png')){
+          hoverSrc = 'images/christmas/img2.png';
         } else {
           //hoverSrc = normalSrc.replace('.png', '_hover.png');
         }
