@@ -23,6 +23,7 @@
     button.id = "cart-toggle";
     button.className = "cart-toggle";
     button.setAttribute("aria-label", "Abrir carrito");
+    button.setAttribute("title", "Abrir carrito");
     button.setAttribute("aria-expanded", "false");
     button.innerHTML = '<i class="fa fa-shopping-cart" aria-hidden="true"></i><span>Carrito</span><b id="cart-count">0</b>';
 
@@ -35,11 +36,20 @@
     drawer.className = "cart-drawer";
     drawer.setAttribute("aria-label", "Carrito de la compra");
     drawer.innerHTML =
-      '<div class="cart-header"><h2>Tu carrito</h2><button type="button" id="cart-close" class="cart-close" aria-label="Cerrar carrito">&times;</button></div>' +
+      '<div class="cart-header"><h2>Tu carrito</h2><button type="button" id="cart-close" class="cart-close" aria-label="Ocultar carrito" title="Ocultar carrito"><span aria-hidden="true">&times;</span></button></div>' +
       '<div id="cart-items" class="cart-items"></div>' +
       '<div class="cart-footer"><div class="cart-total"><span>Total</span><strong id="cart-total">0,00 EUR</strong></div><button type="button" id="cart-checkout" class="cart-checkout">Ver pedido</button></div>';
 
-    document.body.appendChild(button);
+    const brandLink = Array.from(document.querySelectorAll("#navbarNav .navbar-nav a"))
+      .find((link) => link.textContent.trim().toLowerCase().includes("nerediarte"));
+    if (brandLink && brandLink.parentElement) {
+      const navItem = document.createElement("li");
+      navItem.className = "nav-item cart-nav-item";
+      navItem.appendChild(button);
+      brandLink.parentElement.insertAdjacentElement("afterend", navItem);
+    } else {
+      document.body.appendChild(button);
+    }
     document.body.appendChild(overlay);
     document.body.appendChild(drawer);
   }
@@ -200,7 +210,13 @@
     cartMarkup();
     renderCart();
 
-    document.getElementById("cart-toggle").addEventListener("click", openCart);
+    document.getElementById("cart-toggle").addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 480px)").matches) {
+        window.location.href = "pedidoPr.html?carrito=1";
+        return;
+      }
+      openCart();
+    });
     document.getElementById("cart-close").addEventListener("click", closeCart);
     document.getElementById("cart-overlay").addEventListener("click", closeCart);
 
