@@ -205,7 +205,7 @@
         </div>
       </form>
       <div id="cart-order-success" hidden>
-        <p>¡Gracias! Se ha registrado tu pedido. ¡Me pondré en contancto contigo lo antes posible!</p>
+        <p>Recibirás un correo de confirmación con las instrucciones de pago.</p>
         <div class="modal-buttons">
           <button class="btn-confirm" id="cart-order-home" type="button">Volver al inicio</button>
         </div>
@@ -547,6 +547,7 @@
       .then(function() {
         localStorage.removeItem("nerediarte_cart");
         orderForm.hidden = true;
+        document.getElementById("cart-order-modal-title").textContent = "¡Gracias por tu compra!";
         document.getElementById("cart-order-success").hidden = false;
       })
       .catch(function() {
