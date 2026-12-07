@@ -97,12 +97,12 @@
                   <label for="cantidad">Cantidad:</label>
                   <div class="qty-input">
 	                  <button class="qty-count qty-count-minus" data-action="minus" type="button">-</button>
-	                  <input class="limited-qty" type="number" id="cantidad" name="nombre" min="0" max="10" value="1">
+	                  <input class="limited-qty" type="number" id="cantidad" name="nombre" min="1" max="10" value="1">
 	                  <button class="qty-count qty-count-add" data-action="add" type="button">+</button>
                   </div>
                   <p>Subtotal: €<span id="subtotal">0</span> EUR</p>
                 </div>
-                <div class="form-group">
+                <!--div class="form-group">
                   <label for="Nombre">Nombre completo:</label>
                   <input type="text" id="nombre" name="nombre" required>
                 </div>
@@ -135,10 +135,13 @@
                   <label for="Comentarios">Comentarios:</label>
                   <input type="text" id="comentario" name="comentario">
                 </div>
-              </div> <!-- end product-form-->
-              <p id="info-error" class="info-error" style="visibility: hidden;">Por favor, completa todos los campos.</p>
-              <button id="pedido-btn" onclick="enterEmail()"><img src="images/pedido_button.png"></button>  
-              <p class="form-group note">*Recibirás un email en menos de 24h con las instrucciones de pago.</p>
+              </div--> <!-- end product-form-->
+              <!--p id="info-error" class="info-error" style="visibility: hidden;">Por favor, completa todos los campos.</p-->
+              <div class="product-actions">
+                <button type="button" id="add-cart-btn" style="margin-top: 40px;" onclick="addCurrentProductToCart()"><img src="images/carrito_button.png"></button>
+                <!--button id="pedido-btn" onclick="enterEmail()"><img src="images/pedido_button.png"></button-->
+              </div>
+              <!--p class="form-group note">*Recibirás un email en menos de 24h con las instrucciones de pago.</p-->
             </div>
           </div>
         </div>
@@ -208,6 +211,7 @@
   <script src="js/jquery.mCustomScrollbar.concat.min.js"></script>
   <script src="https:cdnjs.cloudflare.com/ajax/libs/fancybox/2.1.5/jquery.fancybox.min.js"></script>
   <script src="js/custom.js"></script>
+  <script src="js/cart.js"></script>
   <script type="text/javascript">
     // Force Bootstrap collapse toggle for navbar toggler
     $(document).ready(function() {
@@ -365,7 +369,7 @@
       document.getElementById('product-image4').src = product.image4;
       document.getElementById('product-image5').src = product.image5;
       document.getElementById('product-price').textContent = product.price;
-      document.getElementById('product-subparagraph').textContent = product.subpargraph;
+      //document.getElementById('product-subparagraph').textContent = product.subpargraph;
       updateSubtotal(1);
       updateShippingInfo();
     } else {
@@ -404,14 +408,26 @@
     });
     
     function updateSubtotal(qty){
-      console.log("Qty:", qty);
-      const precio = parseFloat(document.getElementById('product-price').textContent);
-      console.log("Precio: ", precio);
-      const subtotal = (qty * precio).toFixed(2);
-      console.log(subtotal);
-      document.getElementById('subtotal').textContent = subtotal;
+      const cantidad = Math.max(1, parseInt(qty, 10) || 1);
+      const precioTexto = document.getElementById('product-price').textContent.trim().replace(",", ".");
+      const precio = parseFloat(precioTexto) || 0;
+      document.getElementById('subtotal').textContent = (cantidad * precio).toFixed(2);
     }
 
+    function addCurrentProductToCart() {
+      if (!window.NerediarteCart || !products[productId]) return;
+      const product = products[productId];
+      window.NerediarteCart.add({
+        id: productId,
+        title: product.title,
+        price: product.price,
+        quantity: document.getElementById('cantidad').value,
+        image: product.image,
+        url: 'producto.html?product=' + encodeURIComponent(productId)
+      });
+    }
+
+    /*
     function checkWeight(productId, qty){
       if (productId === "christmas") {
         if (qty < 2) {
@@ -435,7 +451,7 @@
         } else {
           return 'hasta1000';
         }
-      }*/
+      }
       if (productId === "calendario") {
         if (qty < 3) {
           return "hasta500";
@@ -455,115 +471,58 @@
         }
       }
       return null;
-    }
+    }*/
 
     function getShippingGroup(productId, qty) {
       return checkWeight(productId, qty);
     }
 
     function updateShippingInfo() {
+      if (typeof checkWeight !== "function") return;
       const qty = parseInt(document.getElementById('cantidad').value, 10) || 1;
       const group = getShippingGroup(productId, qty);
-      const groupText = document.getElementById('envio-grupo-text');
-      const costText = document.getElementById('envio-coste');
-      const selectedType = document.querySelector('input[name="envioTipo"]:checked');
+      if (!group || !preciosEnvio[group]) return;
 
+      const ordinario = document.getElementById('envio-ordinario');
+      const certificado = document.getElementById('envio-certificado');
+      const internacional = document.getElementById('envio-internacional');
+      if (ordinario) ordinario.textContent = ` Recogida en tienda/locker (+${preciosEnvio[group].inpost}€)`;
+      if (certificado) certificado.textContent = ` A domicilio (+${preciosEnvio[group].certificado}€)`;
+      if (internacional) internacional.textContent = ` Fuera de la Península Ibérica`;
 
-      /*document.getElementById('envio-ordinario').textContent  = ` Ordinario (+${preciosEnvio[group].ordinario}€)`;
-      document.getElementById('envio-certificado').textContent  = ` Certificado con nº de seguimiento (+${preciosEnvio[group].certificado}€)`;
-      document.getElementById('envio-internacional').textContent  = ` Fuera de la Península Ibérica`;*/
-      document.getElementById('envio-ordinario').textContent  = ` Recogida en tienda/locker (+${preciosEnvio[group].certificado}€)`;
-      document.getElementById('envio-certificado').textContent  = ` A domicilio (+${preciosEnvio[group].certificado}€)`;
-      document.getElementById('envio-internacional').textContent  = ` Fuera de la Península Ibérica`;
-
-      /*
-      if (group) {
-        groupText.textContent = group;
-        if (groupText.textContent === 'envio-ordinario') {
-          costText.textContent = `+${preciosEnvio[group].ordinario}€`;
-        } else if (selectedType?.id === 'envio-certificado') {
-          costText.textContent = `+${preciosEnvio[group].certificado}€`;
-        } else if (selectedType?.id === 'envio-internacional') {
-          costText.textContent = `Envío internacional: ${preciosEnvio[group].certificado} EUR + gastos internacionales`;
-        } else {
-          costText.textContent = '';
-        }
-      } else {
-        groupText.textContent = '-';
-        costText.textContent = '';
-      }*/
     }
 
     /*QUANTITY INPUT*/
     var QtyInput = (function () {
-	    var $qtyInputs = $(".qty-input"); 
+      var $input = document.querySelector(".limited-qty");
+      var $minusBtn = document.querySelector(".qty-count-minus");
+      var $addBtn = document.querySelector(".qty-count-add");
+      if (!$input || !$minusBtn || !$addBtn) return;
 
-	  if (!$qtyInputs.length) {
-		  return;
-	  }
+      var qtyMin = parseInt($input.getAttribute("min"), 10) || 1;
+      var qtyMax = parseInt($input.getAttribute("max"), 10) || 10;
 
-	  var $inputs = $qtyInputs.find(".limited-qty");
-	  var $countBtn = $qtyInputs.find(".qty-count");
-	  var qtyMin = parseInt($inputs.attr("min"));
-	  var qtyMax = parseInt($inputs.attr("max"));
+      function setQuantity(qty) {
+        var value = Math.min(qtyMax, Math.max(qtyMin, parseInt(qty, 10) || qtyMin));
+        $input.value = String(value);
+        $minusBtn.disabled = value <= qtyMin;
+        $addBtn.disabled = value >= qtyMax;
+        updateSubtotal(value);
+      }
 
-	  $inputs.change(function () {
-		  var $this = $(this);
-		  var $minusBtn = $this.siblings(".qty-count-minus");
-		  var $addBtn = $this.siblings(".qty-count-add");
-		  var qty = parseInt($this.val());
-
-		  if (isNaN(qty) || qty <= qtyMin) {
-			  $this.val(qtyMin);
-			  $minusBtn.attr("disabled", true);
-		  } else {
-			  $minusBtn.attr("disabled", false);
-
-              if (qty >= qtyMax) {
-                  $this.val(qtyMax);
-                  $addBtn.attr('disabled', true);
-              } else {
-                  $this.val(qty);
-                  $addBtn.attr('disabled', false);
-              }
-          }
-
-          updateSubtotal(qty);
-          updateShippingInfo();
+      $input.addEventListener("input", function () {
+        setQuantity($input.value);
       });
 
-      $countBtn.click(function () {
-          var operator = this.dataset.action;
-          var $this = $(this);
-          var $input = $this.siblings(".limited-qty");
-          var qty = parseInt($input.val());
-
-          if (operator == "add") {
-              qty += 1;
-              if (qty >= qtyMin + 1) {
-                  $this.siblings(".qty-count-minus").attr("disabled", false);
-              }
-
-              if (qty >= qtyMax) {
-                  $this.attr("disabled", true);
-              }
-          } else {
-              qty = qty <= qtyMin ? qtyMin : (qty -= 1);
-
-              if (qty == qtyMin) {
-                  $this.attr("disabled", true);
-              }
-
-              if (qty < qtyMax) {
-                  $this.siblings(".qty-count-add").attr("disabled", false);
-              }
-          }
-
-          $input.val(qty);
-          updateSubtotal(qty);
-          updateShippingInfo();
+      $minusBtn.addEventListener("click", function () {
+        setQuantity(parseInt($input.value, 10) - 1);
       });
 
+      $addBtn.addEventListener("click", function () {
+        setQuantity(parseInt($input.value, 10) + 1);
+      });
+
+      setQuantity($input.value);
     })();
 
     document.querySelectorAll('input[name="envioTipo"]').forEach(function(input) {

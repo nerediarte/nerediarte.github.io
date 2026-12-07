@@ -403,19 +403,22 @@
     const menuBar = document.querySelector('.menuBar');
     // Make menuBar more opaque when slider_section is in view
     const sliderSection = document.querySelector('.slider_section');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          menuBar.classList.remove('opaque');
-        } else {
-          menuBar.classList.add('opaque');
-        }
+    if (menuBar && sliderSection) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            menuBar.classList.remove('opaque');
+          } else {
+            menuBar.classList.add('opaque');
+          }
+        });
       });
-    });
-    observer.observe(sliderSection);
+      observer.observe(sliderSection);
+    }
   </script>
   <script src="js/plugin.js"></script>
   <script src="js/custom.js"></script>
+  <script src="js/cart.js"></script>
   <script src="js/sheets-form.js"></script>
 </body>
 </html>

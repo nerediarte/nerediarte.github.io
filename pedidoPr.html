@@ -20,7 +20,47 @@
         font-weight: 300; 
         font-size: 14px;
     }
-    
+
+    .order-cart-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .order-cart-item img {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+    }
+
+    .order-cart-item-details {
+      flex: 1;
+    }
+
+    .order-cart-item-details p {
+      margin: 3px 0;
+    }
+
+    #email-modal-overlay .email-modal {
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    #cart-order-form label {
+      display: block;
+      margin-bottom: 4px;
+      color: #495057;
+    }
+
+    #cart-order-form .form-group {
+      margin-bottom: 12px;
+    }
+
+    #cart-order-form input {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body>
@@ -32,11 +72,29 @@
 
     <!-- Título y subtítulo -->
     <div class="order-title">
-      <h1>¡Pedido realizado con éxito!</h1>
+      <h1>Resumen de tu carrito</h1>
     </div>
     <div class="order-subtitle">
-      <p>Detalles de tu compra</p>
+      <p>Productos seleccionados</p>
     </div>
+    <section id="cart-order-summary" hidden>
+      <div id="order-cart-items"></div>
+      <div style="text-align:center; margin-top: 20px;">
+        <p style="display:inline; font-weight:600;">ENVÍO</p>
+        <p style="font-weight:500;">Selecciona el tipo de envío:</p>
+      </div>
+      <div class="form-group">
+        <label class="checkbox"><input type="radio" name="envioTipo"/><p style = "display: inline; color:#495057; margin-left:10px;" id="recogida;">Recogida en Alcorcón (gratis)</p></label>
+        <label class="checkbox"><input type="radio" name="envioTipo" id="e-o" checked /><p style = "display: inline; color:#495057; margin-left:10px;" id="envio-inpost"></p></label>
+        <label class="checkbox"><input type="radio" name="envioTipo" id="e-c"/><p style = "display: inline; color:#495057; margin-left:10px;" id="envio-certificado"></p></label>
+        <label class="checkbox"><input type="radio" name="envioTipo" id="e-i"/><p style = "display: inline; color:#495057; margin-left:10px;" id="envio-internacional"></p></label>
+      </div>
+      <div style="text-align:center; margin-top: 20px;">
+        <p style="display:inline; font-weight:600;">TOTAL: </p>
+        <p id="order-cart-total" style="display:inline; font-weight:500;"></p>
+      </div>
+      <div class="order-separator"></div>
+    </section>
     <div class="row">
       <div class="col-md-6">
         <div class="order-image">
@@ -100,14 +158,115 @@
 
     <!-- Dos botones -->
     <div class="order-buttons">
-      <button class="btn-primary">Volver al inicio</button>
-      <button class="btn-secondary">Continuar Comprando</button>
+      <button class="btn-primary" type="button">Confirmar pedido</button>
+      <button class="btn-secondary" type="button">Continuar Comprando</button>
+    </div>
+  </div>
+
+  <div id="email-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cart-order-modal-title">
+    <div class="email-modal">
+      <h3 id="cart-order-modal-title">Datos para confirmar el pedido</h3>
+      <form id="cart-order-form">
+        <p id="cart-order-error" class="info-error" style="display:none; padding-left:0;"></p>
+        <div class="form-group">
+          <label for="checkout-email">Correo electrónico:</label>
+          <input type="email" id="checkout-email" name="email" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="checkout-nombre">Nombre completo:</label>
+          <input type="text" id="checkout-nombre" name="nombre" autocomplete="name" required>
+        </div>
+        <div class="form-group">
+          <label for="checkout-direccion">Dirección de envío:</label>
+          <input type="text" id="checkout-direccion" name="direccion" autocomplete="street-address" required>
+        </div>
+        <div class="form-group">
+          <label for="checkout-cp">Código postal:</label>
+          <input type="text" id="checkout-cp" name="codigoPostal" autocomplete="postal-code" required>
+        </div>
+        <div class="form-group">
+          <label for="checkout-localidad">Localidad:</label>
+          <input type="text" id="checkout-localidad" name="localidad" autocomplete="address-level2" required>
+        </div>
+        <div class="modal-buttons">
+          <button class="btn-confirm" id="cart-order-submit" type="submit">Confirmar</button>
+          <button class="btn-cancel" id="cart-order-cancel" type="button">Cancelar</button>
+        </div>
+      </form>
+      <div id="cart-order-success" hidden>
+        <p>¡Gracias! Se ha registrado tu pedido. ¡Me pondré en contancto contigo lo antes posible!</p>
+        <div class="modal-buttons">
+          <button class="btn-confirm" id="cart-order-home" type="button">Volver al inicio</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="js/jquery.min.js"></script>
   <script src="js/bootstrap.bundle.min.js"></script>
   <script>
+    const isCartCheckout = new URLSearchParams(window.location.search).get("carrito") === "1";
+    let cartItems = [];
+    let cartSubtotal = 0;
+    let selectedShippingCost = null;
+    if (isCartCheckout) {
+      cartItems = JSON.parse(localStorage.getItem("nerediarte_cart") || "[]");
+      document.querySelector(".order-title h1").textContent = "Resumen de tu carrito";
+      document.querySelector(".order-subtitle p").textContent = "Productos seleccionados";
+
+      const summary = document.getElementById("cart-order-summary");
+      const itemsContainer = document.getElementById("order-cart-items");
+      cartItems.forEach(function (item) {
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        const price = Number(item.price) || 0;
+        const subtotal = price * quantity;
+        cartSubtotal += subtotal;
+
+        const row = document.createElement("div");
+        row.className = "order-cart-item";
+
+        if (item.image) {
+          const image = document.createElement("img");
+          image.src = item.image;
+          image.alt = "";
+          row.appendChild(image);
+        }
+
+        const details = document.createElement("div");
+        details.className = "order-cart-item-details";
+
+        const title = document.createElement("p");
+        title.style.fontWeight = "600";
+        title.textContent = item.title;
+
+        const quantityText = document.createElement("p");
+        quantityText.textContent = "Cantidad: " + quantity;
+
+        const priceText = document.createElement("p");
+        priceText.textContent = Number(price).toFixed(2).replace(".", ",") + " € / unidad";
+
+        const subtotalText = document.createElement("p");
+        subtotalText.style.fontWeight = "600";
+        subtotalText.textContent = "Subtotal: " + subtotal.toFixed(2).replace(".", ",") + " €";
+
+        details.appendChild(title);
+        details.appendChild(quantityText);
+        details.appendChild(priceText);
+        details.appendChild(subtotalText);
+        row.appendChild(details);
+        itemsContainer.appendChild(row);
+      });
+
+      if (cartItems.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No hay productos guardados en el carrito.";
+        itemsContainer.appendChild(emptyMessage);
+      }
+
+      summary.hidden = false;
+      document.querySelector(".row").hidden = true;
+      document.querySelector(".order-text").hidden = true;
+    } else {
     const pedido = JSON.parse(sessionStorage.getItem("datosPedido"));
 
     //MODELO:
@@ -137,14 +296,201 @@
     document.getElementById('total').textContent = (pedido.modelo.price * pedido.cantidad + floatValue).toFixed(2);
     
     
-    // Botones de acción
-    document.querySelectorAll('.order-buttons button').forEach(function(btn, index) {
-      btn.addEventListener('click', function() {
-        if(index === 0) {
-          window.location.replace('index.html');
-        } else {
-          window.location.replace('shop.html');
+    }
+
+    const orderButtons = document.querySelectorAll('.order-buttons button');
+    orderButtons[0].addEventListener('click', function() {
+      if (isCartCheckout) {
+        if (cartItems.length === 0) {
+          window.alert("Tu carrito está vacío.");
+          return;
         }
+        document.getElementById("email-modal-overlay").style.display = "flex";
+        document.getElementById("checkout-email").focus();
+      } else {
+        window.location.replace('index.html');
+      }
+    });
+    orderButtons[1].addEventListener('click', function() {
+      window.location.replace('shop.html');
+    });
+
+    // TIPO DE ENVIO:
+    const preciosEnvio = {
+      /*hasta20:{
+        ordinario: "0.96",
+        certificado: "5.74",
+      },
+      hasta50:{
+        ordinario: "1.15",
+        certificado: "5.93",
+      },*/
+      hasta100:{
+        ordinario: "1.75",
+        inpost: "5,28",
+        certificado: "6.53",
+      },
+      hasta500:{
+        ordinario: "3.70",
+        inpost: "5,28",
+        certificado: "8.48",
+      },
+      hasta1000:{
+        ordinario: "6.90",
+        inpost: "5,28",
+        certificado: "11.68",
+      },
+      mas1000:{
+        ordinario: "por determinar",
+        inpost: "por determinar",
+        certificado: "por determinar",
+      }
+    };
+    function checkWeight(productId, qty){
+      if (productId === "christmas") {
+        if (qty < 2) {
+          return "hasta100";
+        } else if (qty < 9) {
+          return 'hasta500';
+        } else {
+          return 'hasta1000';
+        }
+      }
+      if (productId === "agenda") {
+        if (qty < 2) {
+          return "hasta500";
+        } else if (qty < 3) {
+          return "hasta1000";
+        } else {
+          return "mas1000";
+        }
+      }
+      return null;
+    }
+
+    function getShippingGroup(productId, qty) {
+      return checkWeight(productId, qty);
+    }
+
+    function updateShippingInfo() {
+      const groupOrder = ["hasta100", "hasta500", "hasta1000", "mas1000"];
+      const groups = cartItems
+        .map(function (item) {
+          return checkWeight(item.id, Number(item.quantity) || 1);
+        })
+        .filter(Boolean);
+      const group = groups.length
+        ? groups.reduce(function (current, candidate) {
+            return groupOrder.indexOf(candidate) > groupOrder.indexOf(current) ? candidate : current;
+          })
+        : null;
+
+      const inpost = document.getElementById('envio-inpost');
+      const certificado = document.getElementById('envio-certificado');
+      const internacional = document.getElementById('envio-internacional');
+      const rates = group ? preciosEnvio[group] : null;
+      if (inpost) {
+        inpost.textContent = rates
+          ? ` Envío a punto de recogida (+${rates.inpost}€)`
+          : " Envío a punto de recogida (precio por determinar)";
+      }
+      if (certificado) {
+        certificado.textContent = rates
+          ? ` Envío a domicilio (+${rates.certificado}€)`
+          : " Envío a domicilio (precio por determinar)";
+      }
+      if (internacional) internacional.textContent = " Envío internacional (precio por determinar)";
+
+      if (isCartCheckout) {
+        const selectedShipping = document.querySelector('input[name="envioTipo"]:checked');
+        let shippingCost = null;
+        if (selectedShipping === document.querySelector('input[name="envioTipo"]')) {
+          shippingCost = 0;
+        } else if (rates && selectedShipping && (selectedShipping.id === "e-o" || selectedShipping.id === "e-c")) {
+          const rate = selectedShipping.id === "e-o" ? rates.inpost : rates.certificado;
+          const parsedRate = Number(String(rate).replace(",", "."));
+          if (Number.isFinite(parsedRate)) shippingCost = parsedRate;
+        }
+        selectedShippingCost = shippingCost;
+
+        const total = shippingCost === null
+          ? `${cartSubtotal.toFixed(2).replace(".", ",")} € + envío por determinar`
+          : `${(cartSubtotal + shippingCost).toFixed(2).replace(".", ",")} €`;
+        document.getElementById("order-cart-total").textContent = total;
+      }
+    }
+    document.querySelectorAll('input[name="envioTipo"]').forEach(function(input) {
+      input.addEventListener('change', updateShippingInfo);
+    });
+    updateShippingInfo();
+
+    const orderModal = document.getElementById("email-modal-overlay");
+    const orderForm = document.getElementById("cart-order-form");
+    const orderError = document.getElementById("cart-order-error");
+    document.getElementById("cart-order-cancel").addEventListener("click", function() {
+      orderModal.style.display = "none";
+    });
+    document.getElementById("cart-order-home").addEventListener("click", function() {
+      window.location.replace("index.html");
+    });
+    orderModal.addEventListener("click", function(event) {
+      if (event.target === orderModal) orderModal.style.display = "none";
+    });
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape" && orderModal.style.display === "flex") {
+        orderModal.style.display = "none";
+      }
+    });
+    orderForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+      if (!isCartCheckout || cartItems.length === 0) return;
+
+      const submitButton = document.getElementById("cart-order-submit");
+      const quantity = cartItems.reduce(function(sum, item) {
+        return sum + Math.max(1, Number(item.quantity) || 1);
+      }, 0);
+      const shipping = selectedShippingCost === null ? "por determinar" : String(selectedShippingCost);
+      const datosPedido = {
+        type: "papeleria",
+        idUsuario: Date.now() + "-" + Math.floor(Math.random() * 1000),
+        email: document.getElementById("checkout-email").value.trim(),
+        nombre: document.getElementById("checkout-nombre").value.trim(),
+        direccion: document.getElementById("checkout-direccion").value.trim(),
+        codigoPostal: document.getElementById("checkout-cp").value.trim(),
+        localidad: document.getElementById("checkout-localidad").value.trim(),
+        envio: shipping,
+        modelo: {
+          title: cartItems.map(function(item) { return item.title; }).join(", "),
+          image: cartItems[0].image || "",
+          price: cartSubtotal
+        },
+        cantidad: quantity,
+        subtotal: cartSubtotal.toFixed(2),
+        total: selectedShippingCost === null ? "por determinar" : (cartSubtotal + selectedShippingCost).toFixed(2),
+        productos: cartItems
+      };
+
+      orderError.style.display = "none";
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando...";
+      fetch("https://script.google.com/macros/s/AKfycbzuvDSH5ZgAaDjaALGYexrPJPSDv6KVdhUn6A2y9YQNmvQhf5NTERS2HZN_KOhht8B2/exec", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datosPedido),
+        mode: "no-cors"
+      })
+      .then(function() {
+        localStorage.removeItem("nerediarte_cart");
+        orderForm.hidden = true;
+        document.getElementById("cart-order-success").hidden = false;
+      })
+      .catch(function() {
+        orderError.textContent = "No se pudo enviar el pedido. Comprueba tu conexión e inténtalo de nuevo.";
+        orderError.style.display = "block";
+        submitButton.disabled = false;
+        submitButton.textContent = "Confirmar";
       });
     });
   </script>
