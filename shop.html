@@ -100,10 +100,24 @@
       <div class="col-md-10">
         <div id="navidad-products" class="products-content row" style="display:none;">
           <div class="col-md-4">
+            <div class="preview" onclick="goToProducto('calendario')" style="cursor: pointer;">
+              <img style="margin-top:10px;"src="images/calendario0.png">
+              <h3 style="color:#8a2822;">Calendario 2027</h3>
+              <h5>€10 EUR</h5>
+            </div>
+          </div>
+          <div class="col-md-4">
             <div class="preview" onclick="goToProducto('christmas')" style="cursor: pointer;">
               <img style="margin-top:10px;"src="images/christmas/img1.png">
               <h3 style="color:#8a2822;">PACK DE 5</h3>
               <h5>€10 EUR</h5>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="preview" onclick="goToProducto('agenda')" style="cursor: pointer;">
+              <img src="images/agenda.png">
+              <h3 style="color:#8a2822;">AGENDA 2027</h3>
+              <h5>€20 EUR</h5>
             </div>
           </div>
           <!--div class="col-md-4">
@@ -116,6 +130,13 @@
         </div>
         <div id="all-products" class="products-content row" style="display:none;">
           <div class="col-md-4">
+            <div class="preview" onclick="goToProducto('calendario')" style="cursor: pointer;">
+              <img style="margin-top:10px;"src="images/calendario0.png">
+              <h3 style="color:#8a2822;">Calendario 2027</h3>
+              <h5>€10 EUR</h5>
+            </div>
+          </div>
+          <div class="col-md-4">
             <div class="preview" onclick="goToProducto('christmas')" style="cursor: pointer;">
               <img style="margin-top:10px;"src="images/christmas/img1.png">
               <h3 style="color:#8a2822;">PACK DE 5</h3>
@@ -125,7 +146,7 @@
           <div class="col-md-4">
             <div class="preview" onclick="goToProducto('agenda')" style="cursor: pointer;">
               <img src="images/agenda.png">
-              <h3>AGENDA 2027</h3>
+              <h3 style="color:#8a2822;">AGENDA 2027</h3>
               <h5>€20 EUR</h5>
             </div>
           </div>
@@ -181,9 +202,16 @@
         </div>
         <div id="papeleria-products" class="products-content row" style="display:none;">
           <div class="col-md-4">
+            <div class="preview" onclick="goToProducto('calendario')" style="cursor: pointer;">
+              <img style="margin-top:10px;"src="images/calendario0.png">
+              <h3 style="color:#8a2822;">Calendario 2027</h3>
+              <h5>€10 EUR</h5>
+            </div>
+          </div>
+          <div class="col-md-4">
             <div class="preview" onclick="goToProducto('agenda')" style="cursor: pointer;">
               <img src="images/agenda.png">
-              <h3>AGENDA 2027</h3>
+              <h3 style="color:#8a2822;">AGENDA 2027</h3>
               <h5>€20 EUR</h5>
             </div>
           </div>
@@ -279,7 +307,7 @@
                 </div>
               </div>
               <div class="contact">
-                <h2>CONTACT</h2> <!--Falta pantalla de contacto (puede ser en nerediarte un about me y contacto para ir desde las otras seciones)-->
+                <a href="mailto:nerediarte@gmail.com"><h2>CONTACTO</h2></a> <!--Falta pantalla de contacto (puede ser en nerediarte un about me y contacto para ir desde las otras seciones)-->
               </div>
             </div>
          </footer>
@@ -374,13 +402,13 @@
           hoverSrc = 'images/bautizo1_1.png';
         } else if (normalSrc.includes('bautizo2.png')){
           hoverSrc = 'images/bautizo2_1.png';
-        } else if (normalSrc.includes('calendario.png')){
-          hoverSrc = 'images/calendarioII.png';
+        } else if (normalSrc.includes('calendario0.png')){
+          hoverSrc = 'images/calendario2.png';
         } else  if (normalSrc.includes('agenda.png')){
           hoverSrc = 'images/agenda2.png';
         /*} else  if (normalSrc.includes('visitaPapa.png')){
           hoverSrc = 'images/visitaPapaII.png';*/
-          } else  if (normalSrc.includes('img1.png')){
+        } else  if (normalSrc.includes('img1.png')){
           hoverSrc = 'images/christmas/img2.png';
         } else {
           //hoverSrc = normalSrc.replace('.png', '_hover.png');

@@ -307,6 +307,19 @@
           details.appendChild(priceText);
           details.appendChild(subtotalText);
           row.appendChild(details);
+
+          const removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.className = "cart-remove";
+          removeButton.textContent = "Eliminar";
+          removeButton.setAttribute("aria-label", "Eliminar " + item.title);
+          removeButton.addEventListener("click", function() {
+            cartItems.splice(index, 1);
+            localStorage.setItem("nerediarte_cart", JSON.stringify(cartItems));
+            renderCartItems();
+            updateShippingInfo();
+          });
+          row.appendChild(removeButton);
           itemsContainer.appendChild(row);
         });
 
@@ -409,44 +422,30 @@
         certificado: "por determinar",
       }
     };
-    function checkWeight(productId, qty){
-      if (productId === "christmas") {
-        if (qty < 2) {
-          return "hasta100";
-        } else if (qty < 9) {
-          return 'hasta500';
-        } else {
-          return 'hasta1000';
-        }
-      }
-      if (productId === "agenda") {
-        if (qty < 2) {
-          return "hasta500";
-        } else if (qty < 3) {
-          return "hasta1000";
-        } else {
-          return "mas1000";
-        }
-      }
-      return null;
-    }
+    const productWeightsGrams = {
+      agenda: 385,
+      calendario: 165,
+      christmas: 65
+    };
 
-    function getShippingGroup(productId, qty) {
-      return checkWeight(productId, qty);
+    function getShippingGroup(items) {
+      if (items.length === 0) return null;
+
+      let totalWeight = 0;
+      for (const item of items) {
+        if (!Object.prototype.hasOwnProperty.call(productWeightsGrams, item.id)) return null;
+        const unitWeight = productWeightsGrams[item.id];
+        totalWeight += unitWeight * (Number(item.quantity) || 1);
+      }
+
+      if (totalWeight <= 100) return "hasta100";
+      if (totalWeight <= 500) return "hasta500";
+      if (totalWeight <= 1000) return "hasta1000";
+      return "mas1000";
     }
 
     function updateShippingInfo() {
-      const groupOrder = ["hasta100", "hasta500", "hasta1000", "mas1000"];
-      const groups = cartItems
-        .map(function (item) {
-          return checkWeight(item.id, Number(item.quantity) || 1);
-        })
-        .filter(Boolean);
-      const group = groups.length
-        ? groups.reduce(function (current, candidate) {
-            return groupOrder.indexOf(candidate) > groupOrder.indexOf(current) ? candidate : current;
-          })
-        : null;
+      const group = getShippingGroup(cartItems);
 
       const inpost = document.getElementById('envio-inpost');
       const certificado = document.getElementById('envio-certificado');
@@ -476,7 +475,9 @@
         }
         selectedShippingCost = shippingCost;
 
-        const total = shippingCost === null
+        const total = cartItems.length === 0
+          ? "0,00 €"
+          : shippingCost === null
           ? `${cartSubtotal.toFixed(2).replace(".", ",")} € + envío por determinar`
           : `${(cartSubtotal + shippingCost).toFixed(2).replace(".", ",")} €`;
         document.getElementById("order-cart-total").textContent = total;

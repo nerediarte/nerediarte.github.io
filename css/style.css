@@ -132,8 +132,9 @@
         padding-bottom: 20px;
     }
     .img_caracteristicas {
-        content: url(/images/designprocess_vMobile.png);
+        content: url(/images/designprocess_vMobile_whitebg.png);
         margin:0!important;
+        margin-bottom: 40px !important;
         padding: 0 60px !important;
     }
     .img_work {
